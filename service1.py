@@ -9,14 +9,13 @@ from a2wsgi import ASGIMiddleware
 
 vb = Variables()
 
-app = FastAPI()
-
 db = RequestDB(vb.DATABASE_URL)
 obst = LiaraS3(
     vb.LIARA_ENDPOINT, vb.LIARA_ACCESS_KEY, vb.LIARA_SECRET_KEY, vb.LIARA_BUCKET_NAME
 )
 rq = RabbitMQ(vb.RABBITMQ_URL)
 
+app = FastAPI()
 
 @app.get("/")
 def read_root():
@@ -52,10 +51,3 @@ def get_status(response: Response, id: int = Form(...)):
 print("Here is Called 1 . . .")
 
 app = ASGIMiddleware(app)
-
-# def wrapper(*arg, **arg_list):
-#     print("Here is Called 2 . . .")
-#     print(len(arg))
-#     print(len(arg_list))
-#     raise Exception('sajjad called it')
-#     #return FastAPI.__call__(app, scope, receive, send)

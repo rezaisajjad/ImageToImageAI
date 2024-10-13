@@ -31,6 +31,8 @@ def handler(ch, method, properties, body):
 Thread(target=rq.pop, args=[handler]).start()
 
 print('here')
+
+
 app = FastAPI()
 
 

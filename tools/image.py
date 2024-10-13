@@ -24,3 +24,4 @@ class CaptionToImage(object):
         headers = {"Authorization": self.KEY}
         response = requests.post(self.API_URL, headers=headers, json=payload)
         return PIL.Image.open(io.BytesIO(response.content))
+
