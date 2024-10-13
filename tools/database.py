@@ -34,7 +34,12 @@ class RequestDB(object):
         Session = sessionmaker(bind=self.engine)
         self.session = Session()
 
+    def _restablish_connection(self):
+        if not self.session.is_active:
+            self._init_session()
+
     def add_request(self, id, email, status, imageCaption, newImageURL):
+        self._restablish_connection()
         student = self.Request(
             ID=id,
             Email=email,
@@ -46,16 +51,20 @@ class RequestDB(object):
         self.session.commit()
 
     def get_requests_by_status(self, status: Request.Request_Status):
+        self._restablish_connection()
         return self.session.query(self.Request).filter_by(Status=status).all()
 
     def get_request_by_id(self, request_id: int):
+        self._restablish_connection()
         return self.session.query(self.Request).filter_by(ID=request_id).first()
 
     def get_requests(self) -> list[Request]:
+        self._restablish_connection()
         students = self.session.query(self.Request).all()
         return students
 
     def update_request(self, request):
+        self._restablish_connection()
         self.add_request(request)
 
     def commit(self):

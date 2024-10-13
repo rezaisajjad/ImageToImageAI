@@ -5,10 +5,12 @@ from tools.database import RequestDB
 from tools.storage import LiaraS3
 from tools.rb_queue import RabbitMQ
 from tools.variables import Variables
+from a2wsgi import ASGIMiddleware
 
 vb = Variables()
 
 app = FastAPI()
+
 db = RequestDB(vb.DATABASE_URL)
 obst = LiaraS3(
     vb.LIARA_ENDPOINT, vb.LIARA_ACCESS_KEY, vb.LIARA_SECRET_KEY, vb.LIARA_BUCKET_NAME
@@ -35,6 +37,7 @@ def get_file(
     except:
         db.add_request(_id, email, RequestDB.Request.Request_Status.failure, "", "")
         response.status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        return 'error !!!'
 
 
 @app.post("/status", status_code=status.HTTP_200_OK)
@@ -43,3 +46,16 @@ def get_status(response: Response, id: int = Form(...)):
     if _req and _req.Status == RequestDB.Request.Request_Status.done:
         return {"URL": _req.NewImageURL}
     response.status_code = status.HTTP_404_NOT_FOUND
+    return 'id is invalid ofr not Ready'
+
+
+print("Here is Called 1 . . .")
+
+app = ASGIMiddleware(app)
+
+# def wrapper(*arg, **arg_list):
+#     print("Here is Called 2 . . .")
+#     print(len(arg))
+#     print(len(arg_list))
+#     raise Exception('sajjad called it')
+#     #return FastAPI.__call__(app, scope, receive, send)

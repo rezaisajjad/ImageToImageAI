@@ -1,9 +1,12 @@
+from threading import Thread
+from fastapi import FastAPI
 from tools.database import RequestDB
 from tools.storage import LiaraS3
 from tools.rb_queue import RabbitMQ
 from tools.image import ImageCaptioning
 import requests
-import tools.variables as vb
+from tools.variables import Variables as vb
+from a2wsgi import ASGIMiddleware
 
 db = RequestDB(vb.DATABASE_URL)
 obst = LiaraS3(
@@ -24,4 +27,16 @@ def handler(ch, method, properties, body):
     obst.delete_file(_id)
     print(f"Done ID: {_id}")
 
-rq.pop(handler)
+
+Thread(target=rq.pop, args=[handler]).start()
+
+print('here')
+app = FastAPI()
+
+
+@app.get("/")
+def read_root():
+    return "Service2 is running . . ."
+
+
+app = ASGIMiddleware(app)
